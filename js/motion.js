@@ -44,22 +44,68 @@
     lenis = new window.Lenis({ duration: 1.15, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
     var lraf = function (t) { lenis.raf(t); requestAnimationFrame(lraf); };
     requestAnimationFrame(lraf);
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('a[href^="#"]');
-      if (!a || a.classList.contains('skip-link')) return;
-      var id = a.getAttribute('href');
-      var el = id.length > 1 ? document.querySelector(id) : null;
-      if (!el) return;
-      e.preventDefault();
-      lenis.scrollTo(el, { offset: -72 });
-      history.replaceState(null, '', id);
-    });
+  }
+
+  /* ---------- Section transition ----------
+     Long jumps (menu, search, back to top) pass behind a drawing sheet
+     curtain that names the destination, instead of racing down the page.
+     Short jumps keep the smooth scroll. */
+  var wipe = document.getElementById('wipe'), wiping = false;
+  function targetTop(target) {
+    return target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY - 72;
+  }
+  function jump(target) {
+    var top = Math.max(0, targetTop(target));
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true }); else window.scrollTo(0, top);
+  }
+  function labelFor(target) {
+    if (target === 0) return { name: 'Lokeshwaran V', mark: 'LV' };
+    var sec = target.closest('section') || target;
+    var link = sec.id && document.querySelector('#nav-links a[href="#' + sec.id + '"]');
+    var bubble = sec.querySelector('.eyebrow .bubble');
+    var title = target.classList.contains('card') && target.querySelector('.card__title');
+    return {
+      name: title ? title.textContent.trim() : (link ? link.textContent.trim() : (sec.getAttribute('aria-label') || '')),
+      mark: bubble ? bubble.textContent : ''
+    };
   }
   function go(target) {
-    if (lenis) { lenis.scrollTo(target, { offset: target === 0 ? 0 : -72 }); return; }
-    if (target === 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    var dist = Math.abs(targetTop(target) - window.scrollY);
+    if (reduce || !wipe || dist < window.innerHeight * 1.4) {
+      if (lenis) { lenis.scrollTo(target === 0 ? 0 : target, { offset: target === 0 ? 0 : -72 }); return; }
+      if (target === 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
+    if (wiping) return;
+    wiping = true;
+    var lab = labelFor(target);
+    wipe.querySelector('.wipe__title').textContent = lab.name;
+    var mk = wipe.querySelector('.wipe__mark');
+    mk.textContent = lab.mark; mk.hidden = !lab.mark;
+    wipe.classList.add('is-in');
+    setTimeout(function () {
+      jump(target);
+      setTimeout(function () { wipe.classList.add('is-out'); }, 180);
+      setTimeout(function () {
+        wipe.classList.add('no-t');
+        wipe.classList.remove('is-in', 'is-out');
+        void wipe.offsetWidth;
+        wipe.classList.remove('no-t');
+        wiping = false;
+      }, 1000);
+    }, 620);
   }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.classList.contains('skip-link') || reduce) return;
+    var id = a.getAttribute('href');
+    var el = id === '#top' ? 0 : (id.length > 1 ? document.querySelector(id) : null);
+    if (el === null) return;
+    e.preventDefault();
+    go(el);
+    history.replaceState(null, '', id);
+  });
 
   /* ---------- Split text ---------- */
   function splitWords(el) {

@@ -2,7 +2,59 @@
    and the hero letter handover. Loaded after motion.js and before main.js.
    Off for reduced motion. Content is never hidden for longer than a moment. */
 (function () {
+  /* ---------- Grid bubbles on section labels, as on structural drawings ---------- */
+  var gridLetters = 'ABCDEFGHJK';
+  document.querySelectorAll('.section-head > .eyebrow, .manifesto .eyebrow').forEach(function (eb, i) {
+    var t = document.createElement('span'); t.className = 'eyebrow__t';
+    while (eb.firstChild) t.appendChild(eb.firstChild);
+    var b = document.createElement('span'); b.className = 'bubble'; b.setAttribute('aria-hidden', 'true');
+    b.textContent = gridLetters[i % gridLetters.length];
+    eb.appendChild(b); eb.appendChild(t);
+  });
+
+  /* ---------- Sliding indicator under the active menu item ---------- */
+  var navLinks = document.getElementById('nav-links');
+  if (navLinks) {
+    var ind = document.createElement('span'); ind.className = 'nav__ind'; ind.setAttribute('aria-hidden', 'true');
+    navLinks.appendChild(ind);
+    var placeOn = function (a) {
+      if (!a) { ind.style.opacity = '0'; return; }
+      ind.style.opacity = '1';
+      ind.style.width = (a.offsetWidth - 24) + 'px';
+      ind.style.transform = 'translateX(' + (a.offsetLeft + 12) + 'px)';
+    };
+    var active = function () { return navLinks.querySelector('a.is-active'); };
+    new MutationObserver(function () { placeOn(active()); }).observe(navLinks, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    navLinks.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('mouseenter', function () { placeOn(a); });
+    });
+    navLinks.addEventListener('mouseleave', function () { placeOn(active()); });
+    window.addEventListener('resize', function () { placeOn(active()); });
+    navLinks.classList.add('has-ind');
+  }
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  /* ---------- Plotted borders: outlines trace like a CAD plotter on reveal ---------- */
+  var NS = 'http://www.w3.org/2000/svg', plots = [];
+  document.querySelectorAll('.card, .skill, .cert-group, .contact__card').forEach(function (el) {
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'plot'); svg.setAttribute('aria-hidden', 'true');
+    var rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('width', '100%'); rect.setAttribute('height', '100%');
+    rect.setAttribute('rx', parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+    svg.appendChild(rect); el.appendChild(svg);
+    plots.push(rect);
+  });
+  function sizePlots() {
+    plots.forEach(function (r) {
+      var len = r.getTotalLength ? r.getTotalLength() : 0;
+      if (!len) return;
+      r.style.strokeDasharray = len; r.style.strokeDashoffset = len;
+      r.style.setProperty('--len', len);
+    });
+  }
+  sizePlots();
+  window.addEventListener('load', sizePlots);
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ---------- Hero letters: hand over from fly in to hover wave ---------- */
