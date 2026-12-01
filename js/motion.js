@@ -145,7 +145,7 @@
     var hero = canvas.closest('.hero'), ctx = canvas.getContext('2d');
     hero.classList.add('has-frame');
 
-    var S = 56, K = 0.055, D = 0.84, R = 190, P = 2.4;
+    var S = 56, K = 0.055, D = 0.84, R = 230, P = 3.1;
     var W = 0, H = 0, cols = 0, nodes = [], edges = [];
     var mouse = { x: 0, y: 0, on: false }, ripples = [];
     var running = false, visible = true, lastMove = 0, maxR = 1;
@@ -171,10 +171,12 @@
     }
 
     function step() {
-      var energy = 0, k;
+      var energy = 0, k, now = performance.now();
       for (k = ripples.length - 1; k >= 0; k--) { ripples[k].r += 8; if (ripples[k].r > maxR) ripples.splice(k, 1); }
       for (var q = 0; q < nodes.length; q++) {
-        var p = nodes[q], fx = (p.rx - p.x) * K, fy = (p.ry - p.y) * K;
+        var p = nodes[q];
+        if (p.hold) { if (now < p.hold) { energy += 1; continue; } p.hold = 0; }
+        var fx = (p.rx - p.x) * K, fy = (p.ry - p.y) * K;
         if (mouse.on) {
           var dx = p.rx - mouse.x, dy = p.ry - mouse.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
           if (d < R) { var f = 1 - d / R; f = f * f * P; fx += dx / d * f; fy += dy / d * f + f * 0.4; }
@@ -197,6 +199,7 @@
       var hot = [], e, a, b;
       for (e = 0; e < edges.length; e++) {
         var ed = edges[e]; a = nodes[ed[0]]; b = nodes[ed[1]];
+        if (a.hold || b.hold) continue;
         var dx = b.x - a.x, dy = b.y - a.y, s = (Math.sqrt(dx * dx + dy * dy) - ed[2]) / ed[2];
         if (!ed[3]) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
         if (Math.abs(s) > 0.012) hot.push(a, b, s, ed[3]);
@@ -210,7 +213,9 @@
       }
       ctx.fillStyle = 'rgba(29, 95, 214, .7)';
       for (e = 0; e < nodes.length; e++) {
-        var nd = nodes[e], dd = Math.abs(nd.x - nd.rx) + Math.abs(nd.y - nd.ry);
+        var nd = nodes[e];
+        if (nd.hold) continue;
+        var dd = Math.abs(nd.x - nd.rx) + Math.abs(nd.y - nd.ry);
         if (dd > 3) { var sz = Math.min(2 + dd * 0.08, 4.5); ctx.fillRect(nd.x - sz / 2, nd.y - sz / 2, sz, sz); }
       }
       if (mouse.on) {
@@ -253,8 +258,19 @@
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); draw(); }, 160); });
 
-    build(); draw();
-    whenHeroReady(function () { setTimeout(function () { ripple(W * 0.72, H * 0.3, 3); }, 500); });
+    /* Erection sequence: every node drops in from above, column by column, and springs into place. */
+    function erect() {
+      var t = performance.now() + 150;
+      nodes.forEach(function (p) {
+        p.x = p.rx + (Math.random() - 0.5) * 60; p.y = p.ry - 240 - Math.random() * 200;
+        p.vx = 0; p.vy = 0; p.hold = t + (p.rx / S) * 42 + (p.ry / S) * 16;
+      });
+      wake();
+    }
+    build();
+    nodes.forEach(function (p) { p.hold = Infinity; });
+    draw();
+    whenHeroReady(function () { setTimeout(erect, 250); });
     setInterval(function () {
       if (visible && !mouse.on && performance.now() - lastMove > 4000) ripple(W * (0.35 + Math.random() * 0.6), H * (0.1 + Math.random() * 0.6), 2);
     }, 6500);

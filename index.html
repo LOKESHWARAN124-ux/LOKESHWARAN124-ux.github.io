@@ -18,6 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/fx.css">
   <script>
     (function (r) {
       r.classList.add('js');
@@ -44,6 +45,7 @@
   </script>
 </head>
 <body>
+  <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__inner">
       <svg class="preloader__mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="12" pathLength="1"/><path d="M14 46V18h6v22h12v6zM34 18h6l6 20 6-20h6l-9 28h-6z" pathLength="1"/></svg>
@@ -168,6 +170,17 @@
               <div><dt>Engineering tools</dt><dd>STAAD.Pro, AutoCAD, Revit, Bluebeam Revu, Autodesk Construction Cloud</dd></div>
             </dl>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scroll filled statement, words light up as the page scrolls -->
+    <section class="manifesto" aria-label="Approach">
+      <div class="manifesto__sticky">
+        <div class="container">
+          <p class="eyebrow">Approach</p>
+          <p class="manifesto__text">I treat technology as a <em>multiplier</em> of engineering fundamentals, not a replacement for them. I turn repetitive manual effort in design workflows into tools that are <em>precise, efficient and maintainable</em>.</p>
+          <div class="manifesto__bar" aria-hidden="true"><span></span></div>
         </div>
       </div>
     </section>
@@ -618,7 +631,7 @@
   <footer class="footer">
     <div class="container footer__inner">
       <p class="footer__big" data-reveal>Structural precision, <em>in code</em>.</p>
-      <div class="footer__name" aria-hidden="true"><span class="footer__name-outline">Lokeshwaran V</span><span class="footer__name-fill">Lokeshwaran V</span></div>
+      <div class="footer__name" aria-hidden="true" data-reveal><span class="footer__name-outline">Lokeshwaran V</span><span class="footer__name-fill">Lokeshwaran V</span></div>
       <div class="footer__bottom">
         <span>© <span id="year">2026</span> Lokeshwaran V · Puducherry, India</span>
         <a href="#top">Back to top ↑</a>
@@ -648,6 +661,7 @@
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="js/motion.js" defer></script>
+  <script src="js/fx.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
