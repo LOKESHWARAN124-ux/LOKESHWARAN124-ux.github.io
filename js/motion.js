@@ -96,22 +96,6 @@
     return n;
   }
 
-  function scramble(el) {
-    var text = el.getAttribute('data-text') || el.textContent;
-    el.setAttribute('data-text', text);
-    var pool = 'abcdefghijklmnopqrstuvwxyz', frame = 0, end = text.length * 1.6 + 8;
-    (function f() {
-      var out = '';
-      for (var i = 0; i < text.length; i++) {
-        var c = text[i];
-        if (c === ' ' || frame > i * 1.6 + 6) { out += c; continue; }
-        var r = pool[(Math.random() * 26) | 0];
-        out += c === c.toUpperCase() ? r.toUpperCase() : r;
-      }
-      el.textContent = out;
-      if (++frame <= end) requestAnimationFrame(f); else el.textContent = text;
-    })();
-  }
 
   if (!reduce) {
     document.querySelectorAll('.h2, .footer__big').forEach(splitWords);
@@ -126,15 +110,6 @@
       title.addEventListener('animationend', function (e) {
         if (e.target.classList.contains('ch') && +e.target.style.getPropertyValue('--ci') === n - 1) title.classList.remove('is-wave');
       });
-    }
-
-    if ('IntersectionObserver' in window) {
-      var sio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { scramble(en.target); sio.unobserve(en.target); }
-        });
-      }, { threshold: 0.8 });
-      document.querySelectorAll('.eyebrow, .group-head h3').forEach(function (el) { sio.observe(el); });
     }
   }
 
@@ -262,8 +237,8 @@
     function erect() {
       var t = performance.now() + 150;
       nodes.forEach(function (p) {
-        p.x = p.rx + (Math.random() - 0.5) * 60; p.y = p.ry - 240 - Math.random() * 200;
-        p.vx = 0; p.vy = 0; p.hold = t + (p.rx / S) * 42 + (p.ry / S) * 16;
+        p.x = p.rx; p.y = p.ry - 140;
+        p.vx = 0; p.vy = 0; p.hold = t + (p.rx / S) * 34 + (p.ry / S) * 10;
       });
       wake();
     }
@@ -324,7 +299,7 @@
       el.appendChild(ringEl);
     }
     if (!fine || reduce) return;
-    var tilt = el.classList.contains('card') ? (el.classList.contains('card--feature') ? 2.5 : 6) : 0;
+    var tilt = el.classList.contains('card') ? (el.classList.contains('card--feature') ? 1.5 : 3.5) : 0;
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px');
