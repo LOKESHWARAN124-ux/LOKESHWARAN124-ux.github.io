@@ -17,7 +17,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="css/motion.css">
+  <script>
+    (function (r) {
+      r.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('lv-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          r.classList.add('is-loading');
+          setTimeout(function () { r.classList.remove('is-loading'); }, 4000);
+        }
+      } catch (e) {}
+    })(document.documentElement);
+  </script>
 
   <script type="application/ld+json">
   {
@@ -33,6 +44,13 @@
   </script>
 </head>
 <body>
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <svg class="preloader__mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="12" pathLength="1"/><path d="M14 46V18h6v22h12v6zM34 18h6l6 20 6-20h6l-9 28h-6z" pathLength="1"/></svg>
+      <div class="preloader__bar"><span></span></div>
+      <div class="preloader__meta"><span>Lokeshwaran V</span><span class="preloader__count">0</span></div>
+    </div>
+  </div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
@@ -52,6 +70,10 @@
         <a href="#certifications">Certifications</a>
         <a href="#contact">Contact</a>
       </nav>
+      <button class="nav-cmd" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="Open quick navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="nav-cmd__label">Search</span><kbd><span data-mod>Ctrl</span> K</kbd>
+      </button>
       <button class="nav__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
         <span></span><span></span>
       </button>
@@ -63,6 +85,8 @@
     <!-- ================= HERO ================= -->
     <section class="hero" id="top">
       <div class="hero__grid" id="hero-grid" aria-hidden="true"></div>
+      <canvas class="hero__frame" id="hero-frame" aria-hidden="true"></canvas>
+      <div class="hero__legend" aria-hidden="true"><span class="t">Tension</span><span class="c">Compression</span><em>Move or click to load the frame</em></div>
       <div class="container hero__inner">
         <div class="hero__text">
           <p class="hero__status anim" style="--i:0"><span class="dot"></span>Application Engineer at MACK STEEL Consultech Pvt Ltd</p>
@@ -103,6 +127,20 @@
           <li><span class="stats__num" data-count="4">4</span><span class="stats__lbl">Independent software products</span></li>
           <li><span class="stats__num" data-count="7">7</span><span class="stats__lbl">Competition prizes, 4 first places</span></li>
         </ul>
+      </div>
+    </section>
+
+    <!-- Crossing bands: tools and disciplines, taken from the skills below -->
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee__row marquee__row--solid">
+        <div class="marquee__track" data-dir="1">
+          <div class="marquee__group"><span>C#</span><i></i><span>.NET</span><i></i><span>WPF</span><i></i><span>Python</span><i></i><span>PyTorch</span><i></i><span>ONNX Runtime</span><i></i><span>Whisper</span><i></i><span>FastAPI</span><i></i><span>JavaScript</span><i></i><span>React</span><i></i><span>AutoCAD API</span><i></i><span>STAAD.Pro</span><i></i><span>Revit</span><i></i></div>
+        </div>
+      </div>
+      <div class="marquee__row marquee__row--outline">
+        <div class="marquee__track" data-dir="-1">
+          <div class="marquee__group"><span>Structural analysis</span><i></i><span>PEB design</span><i></i><span>IS 456:2000</span><i></i><span>IS 875</span><i></i><span>IS 1893</span><i></i><span>Engineering automation</span><i></i><span>Plugin development</span><i></i><span>Local AI inference</span><i></i><span>Voice cloning</span><i></i><span>Computer vision</span><i></i></div>
+        </div>
       </div>
     </section>
 
@@ -580,6 +618,7 @@
   <footer class="footer">
     <div class="container footer__inner">
       <p class="footer__big" data-reveal>Structural precision, <em>in code</em>.</p>
+      <div class="footer__name" aria-hidden="true"><span class="footer__name-outline">Lokeshwaran V</span><span class="footer__name-fill">Lokeshwaran V</span></div>
       <div class="footer__bottom">
         <span>© <span id="year">2026</span> Lokeshwaran V · Puducherry, India</span>
         <a href="#top">Back to top ↑</a>
@@ -587,6 +626,28 @@
     </div>
   </footer>
 
+  <button class="totop" id="totop" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="21"/><circle class="totop__bar" cx="24" cy="24" r="21"/></svg>
+    <span aria-hidden="true">↑</span>
+  </button>
+
+  <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Quick navigation" hidden data-lenis-prevent>
+    <div class="cmdk__backdrop" data-close></div>
+    <div class="cmdk__panel">
+      <div class="cmdk__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmdk-input" type="text" placeholder="Jump to a section, project or contact" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>/</kbd> or <kbd><span data-mod>Ctrl</span> K</kbd> to open anywhere</span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="js/motion.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
