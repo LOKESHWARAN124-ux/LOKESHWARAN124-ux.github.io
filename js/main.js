@@ -70,6 +70,22 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     revealTargets.forEach(function (el) { io.observe(el); });
+    /* Content is only hidden for animating once this line runs. */
+    document.documentElement.classList.add('rv');
+
+    /* Watchdog: anything on screen that has not been revealed yet is shown,
+       so no section can ever stay blank. */
+    var pending = Array.prototype.slice.call(revealTargets);
+    var watch = setInterval(function () {
+      var vh = window.innerHeight;
+      pending = pending.filter(function (el) {
+        if (el.classList.contains('is-in')) return false;
+        var r = el.getBoundingClientRect();
+        if (r.top < vh && r.bottom > -vh) { show(el); io.unobserve(el); return false; }
+        return true;
+      });
+      if (!pending.length) clearInterval(watch);
+    }, 900);
   }
 
   /* ---------- Count up numbers ---------- */

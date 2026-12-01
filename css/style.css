@@ -387,23 +387,23 @@ strong { font-weight: 600; color: var(--ink); }
 .btn:hover .btn__arrow { transform: translateX(4px); }
 
 /* Generic scroll reveal */
-.js [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--spring), transform .8s var(--spring), border-color .3s var(--ease), box-shadow .4s var(--ease); transition-delay: var(--d, 0ms); }
-.js [data-reveal].is-in { opacity: 1; transform: none; }
+.rv [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--spring), transform .8s var(--spring), border-color .3s var(--ease), box-shadow .4s var(--ease); transition-delay: var(--d, 0ms); }
+.rv [data-reveal].is-in { opacity: 1; transform: none; }
 .js [data-reveal="left"] { transform: translateX(-26px); }
 .js [data-reveal="scale"] { transform: scale(.96); }
 .js [data-reveal="left"].is-in, .js [data-reveal="scale"].is-in { transform: none; }
 
 /* Eyebrow line grows in */
-.js .eyebrow::before { transform: scaleX(0); transform-origin: left; transition: transform .7s var(--spring) .15s; }
-.js .eyebrow.is-in::before { transform: scaleX(1); }
+.rv .eyebrow::before { transform: scaleX(0); transform-origin: left; transition: transform .7s var(--spring) .15s; }
+.rv .eyebrow.is-in::before { transform: scaleX(1); }
 
 /* Heading accent sweep */
 .h2 em { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); background-repeat: no-repeat; background-position: 0 88%; background-size: 0 .28em; transition: background-size 1s var(--spring) .35s; }
 .h2.is-in em { background-size: 100% .28em; }
 
 /* Section dividers draw outwards */
-.js .rule { transform: scaleX(0); transition: transform 1.2s var(--spring); }
-.js .rule.is-in { transform: scaleX(1); }
+.rv .rule { transform: scaleX(0); transition: transform 1.2s var(--spring); }
+.rv .rule.is-in { transform: scaleX(1); }
 
 /* Timeline fill follows scroll */
 .timeline::after { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--accent); transform-origin: top; transform: scaleY(var(--p, 0)); }
@@ -412,7 +412,7 @@ strong { font-weight: 600; color: var(--ink); }
 
 /* Cards */
 .card { transition: border-color .3s var(--ease), box-shadow .4s var(--ease), transform .45s var(--spring), opacity .8s var(--spring); }
-.card:hover, .js [data-reveal].card.is-in:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: 0 22px 40px -26px rgba(15, 27, 45, .35); transition-delay: 0ms; }
+.card:hover, .rv [data-reveal].card.is-in:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: 0 22px 40px -26px rgba(15, 27, 45, .35); transition-delay: 0ms; }
 .card:not(.card--feature)::after { content: ""; position: absolute; left: 20px; right: 20px; top: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--spring); border-radius: 2px; }
 .card:not(.card--feature):hover::after { transform: scaleX(1); }
 .card__shot img { transition: transform .8s var(--spring); }
@@ -432,9 +432,9 @@ strong { font-weight: 600; color: var(--ink); }
 .skill:hover { border-color: var(--line-strong); box-shadow: 0 16px 34px -26px rgba(15, 27, 45, .3); }
 .chips span { transition: border-color .2s var(--ease), color .2s var(--ease), background .2s var(--ease), transform .3s var(--spring), opacity .5s var(--ease); }
 .chips span:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
-.js .skill .chips span { opacity: 0; transform: translateY(8px); }
-.js .skill.is-in .chips span { opacity: 1; transform: none; transition-delay: calc(var(--c, 0) * 28ms + 200ms); }
-.js .skill.is-in .chips span:hover { transform: translateY(-2px); transition-delay: 0ms; }
+.rv .skill .chips span { opacity: 0; transform: translateY(8px); }
+.rv .skill.is-in .chips span { opacity: 1; transform: none; transition-delay: calc(var(--c, 0) * 28ms + 200ms); }
+.rv .skill.is-in .chips span:hover { transform: translateY(-2px); transition-delay: 0ms; }
 .tags span { transition: border-color .2s var(--ease), color .2s var(--ease); }
 .tags span:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -457,8 +457,8 @@ strong { font-weight: 600; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .anim, .js .anim-line, .js .titleblock, .js .titleblock dl > div { animation: none; opacity: 1; transform: none; }
-  .js [data-reveal], .js .rule, .js .skill .chips span { opacity: 1 !important; transform: none !important; }
-  .js .eyebrow::before { transform: none; }
+  .rv [data-reveal], .rv .rule, .rv .skill .chips span { opacity: 1 !important; transform: none !important; }
+  .rv .eyebrow::before { transform: none; }
   .h2 em { background-size: 100% .28em; }
   .dot::after { display: none; }
   *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

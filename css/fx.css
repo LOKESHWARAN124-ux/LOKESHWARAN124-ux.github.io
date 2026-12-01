@@ -5,7 +5,7 @@
    ========================================================= */
 
 /* ---------- Reveals: short, crisp, no blur ---------- */
-.js [data-reveal] {
+.rv [data-reveal] {
   transform: translateY(28px);
   transition: opacity .7s var(--spring), transform .9s var(--spring), border-color .3s var(--ease), box-shadow .4s var(--ease);
   transition-delay: var(--d, 0ms);
@@ -50,16 +50,16 @@
 .manifesto__bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--steel)); transform-origin: left; transform: scaleX(var(--mp, 0)); }
 
 /* ---------- Rows: a quick stagger that finishes almost at once ---------- */
-.js .cert-group .cert-list li, .js .cert-group .awards li, .js .edu__side .list li,
-.js .tl .tl__points li, .js .card .spec li {
+.rv .cert-group .cert-list li, .rv .cert-group .awards li, .rv .edu__side .list li,
+.rv .tl .tl__points li, .rv .card .spec li {
   opacity: 0; transform: translateY(8px);
   transition: opacity .45s var(--ease), transform .6s var(--spring), padding-left .3s var(--spring);
 }
-.js .cert-group.is-in .cert-list li, .js .cert-group.is-in .awards li, .js .edu__side.is-in .list li,
-.js .tl.is-in .tl__points li, .js .card.is-in .spec li {
+.rv .cert-group.is-in .cert-list li, .rv .cert-group.is-in .awards li, .rv .edu__side.is-in .list li,
+.rv .tl.is-in .tl__points li, .rv .card.is-in .spec li {
   opacity: 1; transform: none; transition-delay: calc(var(--li, 0) * 30ms + 80ms);
 }
-.js .cert-group.is-in li:hover, .js .edu__side.is-in li:hover { transition-delay: 0ms; }
+.rv .cert-group.is-in li:hover, .rv .edu__side.is-in li:hover { transition-delay: 0ms; }
 
 /* First place badges: a slow, quiet sheen */
 .place--1 { position: relative; overflow: hidden; }
@@ -91,12 +91,12 @@
   .manifesto { height: auto; }
   .manifesto__sticky { position: static; height: auto; padding-block: 96px; }
   .js .hero__title .ch, .js .nav { animation: none; }
-  .js .cert-group li, .js .edu__side li, .js .tl li, .js .card .spec li { opacity: 1 !important; transform: none !important; }
+  .rv .cert-group li, .rv .edu__side li, .rv .tl li, .rv .card .spec li { opacity: 1 !important; transform: none !important; }
 }
 
 /* ---------- Timing: everything settles quickly ---------- */
 .split .w > span { transition-duration: .75s; transition-delay: calc(var(--wi) * 35ms + 60ms); }
-.js .skill.is-in .chips span { transition-delay: calc(var(--c, 0) * 14ms + 80ms); }
+.rv .skill.is-in .chips span { transition-delay: calc(var(--c, 0) * 14ms + 80ms); }
 .js .has-frame .hero__legend { opacity: 0; animation: rise .8s var(--ease) 2.2s forwards; }
 .is-loading .hero__legend { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .js .has-frame .hero__legend { opacity: 1; animation: none; } }
@@ -115,8 +115,8 @@
   width: 28px; height: 28px; border: 1.5px solid var(--accent); border-radius: 50%;
   font-size: 13px; font-weight: 700; color: var(--accent); background: var(--surface);
 }
-.js .bubble { transform: scale(0) rotate(-90deg); transition: transform .7s var(--spring) .05s; }
-.js .eyebrow.is-in .bubble { transform: none; }
+.rv .bubble { transform: scale(0) rotate(-90deg); transition: transform .7s var(--spring) .05s; }
+.rv .eyebrow.is-in .bubble { transform: none; }
 
 /* Plotted outline: traces the border once, then hands over to the normal border */
 .plot { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }

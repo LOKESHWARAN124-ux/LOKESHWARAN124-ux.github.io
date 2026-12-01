@@ -130,7 +130,8 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- Split headings ---------- */
 .split .w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
-.split .w > span { display: inline-block; transform: translateY(108%); transition: transform 1s var(--spring); transition-delay: calc(var(--wi) * 65ms + 120ms); }
+.split .w > span { display: inline-block; }
+.rv .split .w > span { transform: translateY(108%); transition: transform 1s var(--spring); transition-delay: calc(var(--wi) * 65ms + 120ms); }
 .split.is-in .w > span { transform: none; }
 
 /* ---------- Spotlight surfaces ---------- */
@@ -162,7 +163,7 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes ring-spin { to { --ang: 360deg; } }
 
 /* 3D tilt (beats the hover lift in style.css) */
-.js [data-reveal].card.is-in.is-tilt, .card.is-tilt {
+.rv [data-reveal].card.is-in.is-tilt, .card.is-tilt {
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
   transition: transform .14s linear, border-color .3s var(--ease), box-shadow .4s var(--ease);
 }
@@ -172,14 +173,14 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(29, 95, 214, 0); } 18%, 45% { box-shadow: 0 0 0 6px rgba(29, 95, 214, .22); } }
 
 /* ---------- About photo: wipe reveal ---------- */
-.js .about__photo[data-reveal] {
+.rv .about__photo[data-reveal] {
   clip-path: inset(100% 0 0 0 round var(--radius));
   transition: clip-path 1.4s var(--spring), opacity .8s var(--spring), transform .8s var(--spring);
 }
-.js .about__photo[data-reveal].is-in { clip-path: inset(0 0 0 0 round var(--radius)); }
-.js .about__photo img { transform: scale(1.22); transition: transform 1.8s var(--spring); }
-.js .about__photo.is-in img { transform: none; }
-.js .about__photo.is-in:hover img { transform: scale(1.04); transition-duration: 1.2s; }
+.rv .about__photo[data-reveal].is-in { clip-path: inset(0 0 0 0 round var(--radius)); }
+.rv .about__photo img { transform: scale(1.22); transition: transform 1.8s var(--spring); }
+.rv .about__photo.is-in img { transform: none; }
+.rv .about__photo.is-in:hover img { transform: scale(1.04); transition-duration: 1.2s; }
 
 /* ---------- Timeline travelling head ---------- */
 .timeline__head {
@@ -296,8 +297,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .preloader, .cursor, .timeline__head, .ring, .hero__status::after { display: none !important; }
-  .split .w > span, .js .about__photo img { transform: none !important; }
-  .js .about__photo[data-reveal] { clip-path: none !important; }
+  .split .w > span, .rv .about__photo img { transform: none !important; }
+  .rv .about__photo[data-reveal] { clip-path: none !important; }
   .stats li::after { transform: scaleX(1); }
   .footer__name-fill { clip-path: circle(150% at 0 50%); }
 }
