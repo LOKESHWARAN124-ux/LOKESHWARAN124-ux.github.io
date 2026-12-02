@@ -279,12 +279,12 @@
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); draw(); }, 160); });
 
-    /* Erection sequence: every node drops in from above, column by column, and springs into place. */
+    /* Erection sequence: nodes drop in from above, from the centre line out to both edges, and spring into place. */
     function erect() {
       var t = performance.now() + 150;
       nodes.forEach(function (p) {
         p.x = p.rx; p.y = p.ry - 140;
-        p.vx = 0; p.vy = 0; p.hold = t + (p.rx / S) * 34 + (p.ry / S) * 10;
+        p.vx = 0; p.vy = 0; p.hold = t + Math.abs(p.rx - W / 2) / S * 30 + (p.ry / S) * 12;
       });
       wake();
     }
@@ -293,7 +293,7 @@
     draw();
     whenHeroReady(function () { setTimeout(erect, 250); });
     setInterval(function () {
-      if (visible && !mouse.on && performance.now() - lastMove > 4000) ripple(W * (0.35 + Math.random() * 0.6), H * (0.1 + Math.random() * 0.6), 2);
+      if (visible && !mouse.on && performance.now() - lastMove > 4000) ripple(W * (Math.random() < 0.5 ? 0.03 + Math.random() * 0.12 : 0.62 + Math.random() * 0.33), H * (0.1 + Math.random() * 0.6), 2);
     }, 6500);
   })();
 

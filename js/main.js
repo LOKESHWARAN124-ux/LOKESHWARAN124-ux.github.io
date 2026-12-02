@@ -102,8 +102,10 @@
         el.textContent = (target * eased).toFixed(decimals);
         if (p < 1) requestAnimationFrame(frame);
       }
-      el.textContent = (0).toFixed(decimals);
+      /* The real value stays in place until frames actually run */
       requestAnimationFrame(frame);
+      /* Never leave a wrong number on screen if animation frames stall */
+      setTimeout(function () { el.textContent = target.toFixed(decimals); }, duration + 600);
     });
   }
 

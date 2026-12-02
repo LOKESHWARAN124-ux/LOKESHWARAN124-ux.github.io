@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=8">
   <link rel="stylesheet" href="css/motion.css?v=8">
-  <link rel="stylesheet" href="css/fx.css?v=8">
+  <link rel="stylesheet" href="css/fx.css?v=14">
   <script>
     (function (r) {
       r.classList.add('js');
@@ -28,6 +28,17 @@
           setTimeout(function () { r.classList.remove('is-loading'); }, 4000);
         }
       } catch (e) {}
+      /* Safety net: once the intro has had time to play, force the hero to its
+         final visible state even if the browser stalled the CSS animations. */
+      (function settle() {
+        if (r.classList.contains('is-loading')) { setTimeout(settle, 200); return; }
+        setTimeout(function () {
+          r.classList.add('hero-ok');
+          document.querySelectorAll('.hero [data-count]').forEach(function (el) {
+            el.textContent = parseFloat(el.getAttribute('data-count')).toFixed(parseInt(el.getAttribute('data-decimals') || '0', 10));
+          });
+        }, 3200);
+      })();
     })(document.documentElement);
   </script>
 
@@ -87,7 +98,6 @@
     <section class="hero" id="top">
       <div class="hero__grid" id="hero-grid" aria-hidden="true"></div>
       <canvas class="hero__frame" id="hero-frame" aria-hidden="true"></canvas>
-      <div class="hero__legend" aria-hidden="true"><span class="t">Tension</span><span class="c">Compression</span><em>Move or click to load the frame</em></div>
       <div class="container hero__inner">
         <div class="hero__text">
           <p class="hero__status anim" style="--i:0"><span class="dot"></span>Application Engineer at MACK STEEL Consultech Pvt Ltd</p>
@@ -95,6 +105,7 @@
             <span class="line"><span class="anim-line" style="--i:1">Lokeshwaran</span></span>
             <span class="line l2"><span class="anim-line" style="--i:2">Velmurugan</span></span>
           </h1>
+          <div class="hero__dim" aria-hidden="true"><i></i><b></b><i></i></div>
           <p class="hero__roles anim" style="--i:3">
             <span>Civil and Structural Engineer</span><i aria-hidden="true"></i><span>Software Engineer</span><i aria-hidden="true"></i><span>AI Developer</span>
           </p>
@@ -128,20 +139,6 @@
           <li><span class="stats__num" data-count="4">4</span><span class="stats__lbl">Independent software products</span></li>
           <li><span class="stats__num" data-count="7">7</span><span class="stats__lbl">Competition prizes, 4 first places</span></li>
         </ul>
-      </div>
-    </section>
-
-    <!-- Crossing bands: tools and disciplines, taken from the skills below -->
-    <section class="marquee" aria-hidden="true">
-      <div class="marquee__row marquee__row--solid">
-        <div class="marquee__track" data-dir="1">
-          <div class="marquee__group"><span>C#</span><i></i><span>.NET</span><i></i><span>WPF</span><i></i><span>Python</span><i></i><span>PyTorch</span><i></i><span>ONNX Runtime</span><i></i><span>Whisper</span><i></i><span>FastAPI</span><i></i><span>JavaScript</span><i></i><span>React</span><i></i><span>AutoCAD API</span><i></i><span>STAAD.Pro</span><i></i><span>Revit</span><i></i></div>
-        </div>
-      </div>
-      <div class="marquee__row marquee__row--outline">
-        <div class="marquee__track" data-dir="-1">
-          <div class="marquee__group"><span>Structural analysis</span><i></i><span>PEB design</span><i></i><span>IS 456:2000</span><i></i><span>IS 875</span><i></i><span>IS 1893</span><i></i><span>Engineering automation</span><i></i><span>Plugin development</span><i></i><span>Local AI inference</span><i></i><span>Voice cloning</span><i></i><span>Computer vision</span><i></i></div>
-        </div>
       </div>
     </section>
 
@@ -672,8 +669,8 @@
   </nav>
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="js/motion.js?v=8" defer></script>
-  <script src="js/fx.js?v=8" defer></script>
-  <script src="js/main.js?v=8" defer></script>
+  <script src="js/motion.js?v=9" defer></script>
+  <script src="js/fx.js?v=11" defer></script>
+  <script src="js/main.js?v=10" defer></script>
 </body>
 </html>

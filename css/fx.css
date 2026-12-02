@@ -130,11 +130,16 @@
   top: -7px; width: 1.5px; height: 15px; border: 0; background: var(--accent); transform: rotate(45deg);
 }
 
-/* Hero frame stays strong on the open right side and fades behind the text column */
+/* Hero frame: strong in both outer margins, quiet behind the text column, strong again on the right */
 .hero__frame {
-  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.18) 38%, #000 62%), radial-gradient(ellipse 85% 80% at 62% 38%, #000 30%, transparent 85%);
+  --edge: max(var(--gutter), calc(50% - var(--maxw) / 2 + var(--gutter)));
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0, #000 calc(var(--edge) - 72px), rgba(0,0,0,.16) calc(var(--edge) + 24px), rgba(0,0,0,.16) 44%, #000 62%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.18) 38%, #000 62%), radial-gradient(ellipse 85% 80% at 62% 38%, #000 30%, transparent 85%);
+  mask-image:
+    linear-gradient(90deg, #000 0, #000 calc(var(--edge) - 72px), rgba(0,0,0,.16) calc(var(--edge) + 24px), rgba(0,0,0,.16) 44%, #000 62%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
   mask-composite: intersect;
 }
 @media (max-width: 900px) {
@@ -197,22 +202,151 @@
 }
 @media (max-width: 900px) { .nav__ind { display: none; } .nav__links.has-ind a.is-active::after { display: block; } }
 
-/* Fixed profile rail on the left, wide screens only */
+/* Fixed profile rail on the left, wide screens only: a drafting line with the links on it */
 .rail { display: none; }
 @media (min-width: 1360px) {
   .rail {
-    position: fixed; left: 30px; bottom: 0; z-index: 40;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    position: fixed; left: 28px; top: 50%; translate: 0 -50%; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
   }
-  .rail::after { content: ""; width: 1px; height: 84px; margin-top: 10px; background: var(--line-strong); }
+  .rail::before, .rail::after {
+    content: ""; width: 1px; height: 56px; background: linear-gradient(var(--line-strong), var(--line-strong)) no-repeat;
+    transform-origin: 50% 100%;
+  }
+  .rail::before { margin-bottom: 4px; background: linear-gradient(transparent, rgba(29, 95, 214, .55)); }
+  .rail::after { margin-top: 4px; background: linear-gradient(rgba(29, 95, 214, .55), transparent); transform-origin: 50% 0; }
   .rail a {
-    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--ink-dim);
-    transition: color .2s var(--ease), transform .35s var(--spring), background .2s var(--ease);
+    position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--ink-dim);
+    background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 14px -10px rgba(15, 27, 45, .45);
+    transition: color .25s var(--ease), transform .45s var(--spring), background .25s var(--ease), border-color .25s var(--ease);
   }
-  .rail a:hover { color: var(--accent); background: var(--accent-soft); transform: translateY(-3px); }
-  .rail svg { width: 18px; height: 18px; }
-  .js .rail { animation: rail-in .9s var(--spring) 1.4s both; }
-  .is-loading .rail { animation-play-state: paused; }
+  .rail a::after {
+    content: attr(aria-label); position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%;
+    padding: 3px 9px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    opacity: 0; transform: translateX(-6px); pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--spring);
+  }
+  .rail a:hover, .rail a:focus-visible { color: var(--accent); background: var(--accent-soft); border-color: rgba(29, 95, 214, .35); transform: translateX(3px); }
+  .rail a:hover::after, .rail a:focus-visible::after { opacity: 1; transform: none; }
+  .rail svg { width: 17px; height: 17px; }
+  .js .rail::before, .js .rail::after { animation: rail-line .9s var(--spring) 1.3s both; }
+  .js .rail a { animation: rail-in .7s var(--spring) both; }
+  .js .rail a:nth-of-type(1) { animation-delay: 1.45s; }
+  .js .rail a:nth-of-type(2) { animation-delay: 1.53s; }
+  .js .rail a:nth-of-type(3) { animation-delay: 1.61s; }
+  .js .rail a:nth-of-type(4) { animation-delay: 1.69s; }
+  .is-loading .rail a, .is-loading .rail::before, .is-loading .rail::after { animation-play-state: paused; }
 }
-@keyframes rail-in { from { opacity: 0; transform: translateY(40px); } }
-@media (prefers-reduced-motion: reduce) { .wipe { display: none; } .js .rail { animation: none; } }
+@keyframes rail-in { from { opacity: 0; transform: translateX(-14px) scale(.85); } }
+@keyframes rail-line { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .wipe { display: none; } .js .rail a, .js .rail::before, .js .rail::after { animation: none; } }
+
+/* Safety net (class added by the inline head script): the hero never stays hidden */
+.hero-ok .nav, .hero-ok .hero .anim, .hero-ok .hero .anim-line,
+.hero-ok .titleblock, .hero-ok .titleblock dl > div, .hero-ok .rail a {
+  animation: none !important; opacity: 1 !important; transform: none !important;
+}
+.hero-ok .hero__title:not(.is-wave) .ch { animation: none !important; opacity: 1 !important; }
+
+/* Hero depth on scroll (driven by fx.js): content lifts away as the next section arrives */
+.hero__inner { will-change: translate, opacity; }
+
+/* =========================================================
+   Hero motion, round 2
+   ========================================================= */
+
+/* Dimension line under the name: draws out from the centre, ticks drop in */
+.hero__dim { position: relative; display: flex; align-items: center; width: min(100%, 560px); height: 16px; margin-top: 22px; }
+.hero__dim b { flex: 1; height: 1.5px; background: linear-gradient(90deg, var(--accent), var(--steel)); transform-origin: 50% 50%; }
+.hero__dim i { width: 1.5px; height: 16px; background: var(--accent); transform: rotate(45deg); flex: none; }
+.hero__dim i:last-child { background: var(--steel); }
+.hero__dim + .hero__roles { margin-top: 14px; }
+.js .hero__dim b { animation: dim-draw 1.1s cubic-bezier(.65, 0, .35, 1) 1s both; }
+.js .hero__dim i { animation: dim-tick .5s var(--spring) 1.9s both; }
+.js .hero__dim::after {
+  content: ""; position: absolute; top: 50%; left: 0; width: 70px; height: 3px; margin-top: -1.5px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent);
+  animation: dim-run 5.5s var(--ease) 2.6s infinite; opacity: 0;
+}
+@keyframes dim-draw { from { transform: scaleX(0); } }
+@keyframes dim-tick { from { transform: rotate(45deg) scaleY(0); opacity: 0; } }
+@keyframes dim-run { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 40% { left: calc(100% - 70px); opacity: 1; } 48%, 100% { left: calc(100% - 70px); opacity: 0; } }
+.is-loading .hero__dim b, .is-loading .hero__dim i, .is-loading .hero__dim::after { animation-play-state: paused; }
+
+/* Roles: an underline travels from role to role (class set by fx.js) */
+.hero__roles span { position: relative; transition: color .45s var(--ease); }
+.hero__roles span::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--spring);
+}
+.hero__roles span.is-on { color: var(--accent); }
+.hero__roles span.is-on::after { transform: scaleX(1); }
+.hero__roles span.is-off::after { transform-origin: 100% 50%; }
+.hero__roles i { transition: transform .6s var(--spring), background .4s var(--ease); }
+.hero__roles.is-cycling i { animation: dia-spin 2.8s var(--ease) infinite; }
+@keyframes dia-spin { 0%, 70% { transform: rotate(45deg); } 100% { transform: rotate(225deg); } }
+
+/* Profile summary: a scan line sweeps the sheet like a plotter head */
+.titleblock dl { position: relative; overflow: hidden; }
+.tb-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 46px; pointer-events: none; z-index: 1; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(29, 95, 214, .08) 70%, rgba(29, 95, 214, .55) 98%, transparent);
+}
+.titleblock dl > div.is-hot { background: var(--accent-soft); }
+.titleblock dl > div.is-hot dd { color: var(--accent); }
+.titleblock dd { transition: color .35s var(--ease); }
+
+/* Primary call to action: a soft pulse ring invites the first click */
+.js .hero__cta .btn--primary { animation: cta-pulse 3.2s var(--ease) 3s infinite; }
+.hero__cta .btn--primary:hover { animation: none; }
+@keyframes cta-pulse { 0% { box-shadow: 0 0 0 0 rgba(29, 95, 214, .45); } 60%, 100% { box-shadow: 0 0 0 14px rgba(29, 95, 214, 0); } }
+
+/* Name: an automatic letter wave every few seconds (class set by fx.js) */
+.js .hero__title.is-built.is-wave .ch { animation: hop2 .8s var(--spring) calc(var(--ci) * 32ms); }
+@keyframes hop2 { 0%, 100% { transform: none; } 35% { transform: translateY(-.14em); color: var(--steel); } 70% { transform: translateY(.02em); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero__dim b, .js .hero__dim i, .js .hero__dim::after,
+  .js .hero__cta .btn--primary, .hero__roles.is-cycling i { animation: none !important; }
+  .js .hero__dim::after, .tb-scan { display: none; }
+}
+
+/* =========================================================
+   Hero motion, round 3
+   ========================================================= */
+
+/* Depth: text and profile sheet drift against the pointer (values set by fx.js) */
+.hero__inner { perspective: 1200px; }
+.hero__text, .titleblock { transition: translate .9s cubic-bezier(.2, .8, .2, 1), rotate .9s cubic-bezier(.2, .8, .2, 1), box-shadow .6s var(--ease); }
+.titleblock.is-tilted { box-shadow: 0 30px 60px -36px rgba(15, 27, 45, .45); }
+
+/* Profile sheet header: blinking plotter caret */
+.titleblock__head span::after {
+  content: ""; display: inline-block; width: 7px; height: 13px; margin-left: 6px; vertical-align: -1px;
+  background: currentColor; animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Stats: lift on hover, number turns accent, a glint runs along each bar in turn */
+.stats li { transition: background .3s var(--ease), transform .45s var(--spring), box-shadow .45s var(--ease); }
+.stats li:hover { background: var(--accent-soft); transform: translateY(-4px); box-shadow: 0 18px 30px -22px rgba(15, 27, 45, .4); z-index: 1; }
+.stats__num { transition: color .3s var(--ease); }
+.stats li:hover .stats__num { color: var(--accent); }
+.stats li::before {
+  content: ""; position: absolute; bottom: -1px; left: 24px; width: 60px; height: 4px; border-radius: 4px; opacity: 0; z-index: 2;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+}
+.stats.is-in li::before { animation: bar-glint 6s var(--ease) infinite; }
+.stats.is-in li:nth-child(1)::before { animation-delay: 2s; }
+.stats.is-in li:nth-child(2)::before { animation-delay: 2.35s; }
+.stats.is-in li:nth-child(3)::before { animation-delay: 2.7s; }
+.stats.is-in li:nth-child(4)::before { animation-delay: 3.05s; }
+@keyframes bar-glint { 0% { left: 24px; opacity: 0; } 4% { opacity: 1; } 22% { left: calc(100% - 84px); opacity: 1; } 26%, 100% { left: calc(100% - 84px); opacity: 0; } }
+
+/* Status badge: the text gets a soft colour sweep */
+.hero__status { transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+.hero__status:hover { border-color: rgba(19, 122, 74, .45); box-shadow: 0 0 0 4px var(--live-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .titleblock__head span::after, .stats.is-in li::before { animation: none !important; }
+  .stats li:hover { transform: none; }
+}

@@ -118,3 +118,113 @@
   window.addEventListener('resize', update);
   update();
 })();
+
+/* Hero depth: as you scroll past, the hero content lifts and fades slightly so the
+   next section reads as sliding over it. Visual only: content stays in the page. */
+(function () {
+  var inner = document.querySelector('.hero__inner');
+  if (!inner || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hero = inner.closest('.hero'), queued = false;
+  function apply() {
+    queued = false;
+    var h = hero.offsetHeight || 1, p = Math.min(Math.max(window.scrollY / h, 0), 1);
+    inner.style.translate = '0 ' + (-p * 70).toFixed(1) + 'px';
+    inner.style.opacity = (1 - p * 0.55).toFixed(3);
+  }
+  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
+  apply();
+})();
+
+/* Hero motion, round 2: travelling role underline, automatic letter wave,
+   and a plotter scan over the profile summary. Decorative only. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var root = document.documentElement;
+  function whenReady(fn, delay) {
+    (function wait() { if (root.classList.contains('is-loading')) { setTimeout(wait, 150); return; } setTimeout(fn, delay); })();
+  }
+
+  /* Roles: underline moves from one role to the next */
+  var rolesWrap = document.querySelector('.hero__roles');
+  if (rolesWrap) {
+    var roles = rolesWrap.querySelectorAll('span'), cur = -1;
+    whenReady(function () {
+      rolesWrap.classList.add('is-cycling');
+      function next() {
+        if (cur > -1) {
+          var old = roles[cur]; old.classList.add('is-off'); old.classList.remove('is-on');
+          setTimeout(function () { old.classList.remove('is-off'); }, 650);
+        }
+        cur = (cur + 1) % roles.length;
+        roles[cur].classList.add('is-on');
+      }
+      next(); setInterval(next, 2800);
+    }, 2200);
+  }
+
+  /* Name: a letter wave rolls through every few seconds while the pointer is away */
+  var title = document.querySelector('.hero__title'), over = false;
+  if (title) {
+    title.addEventListener('mouseenter', function () { over = true; });
+    title.addEventListener('mouseleave', function () { over = false; });
+    whenReady(function () {
+      setInterval(function () {
+        if (over || document.hidden || window.scrollY > window.innerHeight) return;
+        title.classList.add('is-built');
+        title.classList.remove('is-wave'); void title.offsetWidth; title.classList.add('is-wave');
+      }, 7000);
+    }, 4000);
+  }
+
+  /* Profile summary: scan line sweeps down, lighting each row it crosses */
+  var dl = document.querySelector('.titleblock dl');
+  if (dl) {
+    var scan = document.createElement('span'); scan.className = 'tb-scan'; scan.setAttribute('aria-hidden', 'true');
+    dl.appendChild(scan);
+    var rows = Array.prototype.slice.call(dl.children).filter(function (el) { return el !== scan; });
+    var TRAVEL = 3200, PAUSE = 4200;
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function sweep() {
+      var h = dl.offsetHeight, t0 = performance.now();
+      scan.style.opacity = '1';
+      (function frame(now) {
+        var p = Math.min((now - t0) / TRAVEL, 1), y = -50 + (h + 50) * ease(p), edge = y + 44;
+        scan.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+        rows.forEach(function (r) {
+          r.classList.toggle('is-hot', edge >= r.offsetTop && edge < r.offsetTop + r.offsetHeight);
+        });
+        if (p < 1) { requestAnimationFrame(frame); return; }
+        scan.style.opacity = '0';
+        rows.forEach(function (r) { r.classList.remove('is-hot'); });
+        setTimeout(sweep, PAUSE);
+      })(t0);
+    }
+    whenReady(sweep, 2600);
+  }
+})();
+
+/* Hero motion, round 3: pointer depth. The text column and the profile sheet
+   drift a few pixels against the pointer; the sheet tilts toward it. */
+(function () {
+  var hero = document.querySelector('.hero'), text = document.querySelector('.hero__text'), tb = document.querySelector('.titleblock');
+  if (!hero || !text || !tb) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (min-width: 1000px)').matches) return;
+  var queued = false, mx = 0, my = 0;
+  function apply() {
+    queued = false;
+    text.style.translate = (mx * -10).toFixed(1) + 'px ' + (my * -6).toFixed(1) + 'px';
+    tb.style.translate = (mx * 14).toFixed(1) + 'px ' + (my * 10).toFixed(1) + 'px';
+    tb.style.rotate = (my * -1).toFixed(3) + ' ' + mx.toFixed(3) + ' 0 ' + (Math.hypot(mx, my) * 6).toFixed(2) + 'deg';
+  }
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    mx = (e.clientX - r.left) / r.width * 2 - 1;
+    my = (e.clientY - r.top) / r.height * 2 - 1;
+    tb.classList.add('is-tilted');
+    if (!queued) { queued = true; requestAnimationFrame(apply); }
+  });
+  hero.addEventListener('pointerleave', function () {
+    mx = 0; my = 0; tb.classList.remove('is-tilted');
+    text.style.translate = ''; tb.style.translate = ''; tb.style.rotate = '';
+  });
+})();
