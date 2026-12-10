@@ -42,6 +42,7 @@
   mark('.edu__main > .card, .edu__side', '', 120);
   mark('.cert-group', '', 120);
   mark('.contact__card', '', 90);
+  mark('.levers li, .contrib li, .plan li, .sdg li, .shots figure', '', 90);
 
   document.querySelectorAll('.skill .chips').forEach(function (chips) {
     Array.prototype.forEach.call(chips.children, function (chip, i) {

@@ -119,21 +119,6 @@
   update();
 })();
 
-/* Hero depth: as you scroll past, the hero content lifts and fades slightly so the
-   next section reads as sliding over it. Visual only: content stays in the page. */
-(function () {
-  var inner = document.querySelector('.hero__inner');
-  if (!inner || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var hero = inner.closest('.hero'), queued = false;
-  function apply() {
-    queued = false;
-    var h = hero.offsetHeight || 1, p = Math.min(Math.max(window.scrollY / h, 0), 1);
-    inner.style.translate = '0 ' + (-p * 70).toFixed(1) + 'px';
-    inner.style.opacity = (1 - p * 0.55).toFixed(3);
-  }
-  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(apply); } }, { passive: true });
-  apply();
-})();
 
 /* Hero motion, round 2: travelling role underline, automatic letter wave,
    and a plotter scan over the profile summary. Decorative only. */
@@ -201,30 +186,4 @@
     }
     whenReady(sweep, 2600);
   }
-})();
-
-/* Hero motion, round 3: pointer depth. The text column and the profile sheet
-   drift a few pixels against the pointer; the sheet tilts toward it. */
-(function () {
-  var hero = document.querySelector('.hero'), text = document.querySelector('.hero__text'), tb = document.querySelector('.titleblock');
-  if (!hero || !text || !tb) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (min-width: 1000px)').matches) return;
-  var queued = false, mx = 0, my = 0;
-  function apply() {
-    queued = false;
-    text.style.translate = (mx * -10).toFixed(1) + 'px ' + (my * -6).toFixed(1) + 'px';
-    tb.style.translate = (mx * 14).toFixed(1) + 'px ' + (my * 10).toFixed(1) + 'px';
-    tb.style.rotate = (my * -1).toFixed(3) + ' ' + mx.toFixed(3) + ' 0 ' + (Math.hypot(mx, my) * 6).toFixed(2) + 'deg';
-  }
-  hero.addEventListener('pointermove', function (e) {
-    var r = hero.getBoundingClientRect();
-    mx = (e.clientX - r.left) / r.width * 2 - 1;
-    my = (e.clientY - r.top) / r.height * 2 - 1;
-    tb.classList.add('is-tilted');
-    if (!queued) { queued = true; requestAnimationFrame(apply); }
-  });
-  hero.addEventListener('pointerleave', function () {
-    mx = 0; my = 0; tb.classList.remove('is-tilted');
-    text.style.translate = ''; tb.style.translate = ''; tb.style.rotate = '';
-  });
 })();

@@ -1,6 +1,6 @@
 /* Interactive motion layer.
    Preloader, smooth scroll (Lenis, MIT), live structural frame in the hero,
-   cursor follower, magnetic buttons, spotlight and tilt cards, split text,
+   cursor follower, magnetic buttons, spotlight cards, split text,
    scroll velocity marquee, command palette (Ctrl K) and back to top ring.
    Everything except the command palette is skipped for reduced motion. */
 (function () {
@@ -41,7 +41,7 @@
   /* ---------- Smooth scroll ---------- */
   var lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new window.Lenis({ duration: 1.15, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
+    lenis = new window.Lenis({ duration: 0.85, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); } });
     var lraf = function (t) { lenis.raf(t); requestAnimationFrame(lraf); };
     requestAnimationFrame(lraf);
   }
@@ -79,7 +79,7 @@
     }
     if (wiping) return;
     wiping = true;
-    var lab = labelFor(target);
+    var lab = labelFor(target);  /* names the sheets that close over the page */
     wipe.querySelector('.wipe__title').textContent = lab.name;
     var mk = wipe.querySelector('.wipe__mark');
     mk.textContent = lab.mark; mk.hidden = !lab.mark;
@@ -268,7 +268,7 @@
     hero.addEventListener('pointerleave', function () { mouse.on = false; wake(); });
     hero.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') { mouse.on = false; wake(); } });
     hero.addEventListener('click', function (e) {
-      if (e.target.closest('a, button')) return;
+      if (e.target.closest('a, button, .frame-viewer')) return;
       var p = local(e); ripple(p.x, p.y, 3.4);
     });
 
@@ -328,13 +328,13 @@
       el.classList.add('is-magnetic');
       el.addEventListener('pointermove', function (e) {
         var r = el.getBoundingClientRect();
-        el.style.translate = ((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1) + 'px';
+        el.style.translate = Math.round((e.clientX - r.left - r.width / 2) * 0.25) + 'px ' + Math.round((e.clientY - r.top - r.height / 2) * 0.35) + 'px';
       });
       el.addEventListener('pointerleave', function () { el.style.translate = ''; });
     });
   }
 
-  /* ---------- Spotlight and tilt surfaces ---------- */
+  /* ---------- Spotlight surfaces ---------- */
   document.querySelectorAll('.card, .skill, .cert-group, .contact__card, .stats').forEach(function (el) {
     var glow = document.createElement('span');
     glow.className = 'glow'; glow.setAttribute('aria-hidden', 'true');
@@ -345,17 +345,10 @@
       el.appendChild(ringEl);
     }
     if (!fine || reduce) return;
-    var tilt = el.classList.contains('card') ? (el.classList.contains('card--feature') ? 1.5 : 3.5) : 0;
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px');
-      if (tilt && el.classList.contains('is-in')) {
-        el.style.setProperty('--rx', ((0.5 - y / r.height) * tilt).toFixed(2) + 'deg');
-        el.style.setProperty('--ry', ((x / r.width - 0.5) * tilt).toFixed(2) + 'deg');
-        el.classList.add('is-tilt');
-      }
     });
-    el.addEventListener('pointerleave', function () { el.classList.remove('is-tilt'); });
   });
 
   /* ---------- Marquee that reacts to scroll speed ---------- */
@@ -380,11 +373,12 @@
       if (vel > 0.6) flip = 1; else if (vel < -0.6) flip = -1;
       speed = lerp(speed, hover ? 0.2 : 1 + Math.min(Math.abs(vel) * 0.18, 9), 0.08);
       if (vis) {
-        var skew = clamp(-vel * 0.25, -7, 7).toFixed(2);
+        /* Whole device pixels only, so the words stay sharp while they move. */
+        var dpr = window.devicePixelRatio || 1;
         rows.forEach(function (r) {
           r.x += 0.6 * speed * r.dir * flip;
           if (r.x >= r.w) r.x -= r.w; else if (r.x < 0) r.x += r.w;
-          r.el.style.transform = 'translate3d(' + (-r.x).toFixed(1) + 'px,0,0) skewX(' + skew + 'deg)';
+          r.el.style.transform = 'translate3d(' + (-Math.round(r.x * dpr) / dpr) + 'px,0,0)';
         });
       }
       requestAnimationFrame(f);
@@ -450,8 +444,13 @@
 
     var items = [];
     document.querySelectorAll('#nav-links a').forEach(function (a) {
-      items.push({ group: 'Sections', label: a.textContent.trim(), hint: 'Go to section', run: function () { var t = document.querySelector(a.getAttribute('href')); if (t) go(t); } });
+      items.push({ group: 'Sections', label: a.textContent.trim(), hint: 'Go to section', run: function () {
+        /* On the case study page the menu points back to the homepage sections. */
+        var h = a.getAttribute('href'), t = h.charAt(0) === '#' && document.querySelector(h);
+        if (t) go(t); else window.location.href = h;
+      } });
     });
+    if (!root.classList.contains('case')) items.push({ group: 'Projects', label: 'AI-STP-SENTINEL case study', hint: 'Flagship project', run: function () { window.location.href = 'ai-stp-sentinel.html'; } });
     document.querySelectorAll('#projects .card').forEach(function (c) {
       var t = c.querySelector('.card__title'), cat = c.querySelector('.card__cat');
       if (!t) return;

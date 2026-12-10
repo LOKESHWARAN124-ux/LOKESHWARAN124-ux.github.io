@@ -1,6 +1,12 @@
 # Lokeshwaran V portfolio
 
-Static site: `index.html`, `css/style.css`, `js/main.js` and `assets/`. No build step, no backend, no external scripts (only Google Fonts).
+Static site: `index.html`, the case study `ai-stp-sentinel.html`, `css/`, `js/` and `assets/`. No build step, no backend. Google Fonts and the Lenis scroll script load from a CDN.
+
+- `js/peb.js`: the steel building in the hero
+- `js/stp.js`: the treatment plant scene and the small project drawings
+- `css/build.css`: styles for both, the section transition and the case study page
+
+After changing a CSS or JS file, raise its `?v=` number in both HTML files.
 
 ## Run locally
 ```

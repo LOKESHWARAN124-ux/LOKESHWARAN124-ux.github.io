@@ -51,8 +51,7 @@ strong { font-weight: 600; color: var(--ink); }
 /* ---------- Navigation ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
-  background: rgba(246, 247, 250, .86);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: #f6f7fa; /* solid: a blurred bar smears the text passing under it */
   border-bottom: 1px solid transparent;
   transition: border-color .3s var(--ease);
 }

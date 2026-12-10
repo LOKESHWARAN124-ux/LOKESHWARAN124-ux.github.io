@@ -6,8 +6,8 @@
 
 /* ---------- Reveals: short, crisp, no blur ---------- */
 .rv [data-reveal] {
-  transform: translateY(28px);
-  transition: opacity .7s var(--spring), transform .9s var(--spring), border-color .3s var(--ease), box-shadow .4s var(--ease);
+  transform: translateY(18px);
+  transition: opacity .3s var(--ease), transform .5s var(--spring), border-color .3s var(--ease), box-shadow .4s var(--ease);
   transition-delay: var(--d, 0ms);
 }
 .js [data-reveal="left"] { transform: translateX(-32px); }
@@ -43,7 +43,7 @@
 }
 .manifesto__text { font-weight: 700; font-size: clamp(28px, 4.4vw, 60px); line-height: 1.15; letter-spacing: -.02em; max-width: 26ch; color: var(--ink); }
 .manifesto__text em { font-style: normal; color: var(--accent); }
-.manifesto.is-split .mw { color: #c3cad6; transition: color .35s var(--ease); }
+.manifesto.is-split .mw { color: #8590a3; transition: color .35s var(--ease); }
 .manifesto.is-split .mw.on { color: var(--ink); }
 .manifesto.is-split em .mw.on { color: var(--accent); }
 .manifesto__bar { margin-top: 32px; width: min(320px, 60%); height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
@@ -247,9 +247,6 @@
 }
 .hero-ok .hero__title:not(.is-wave) .ch { animation: none !important; opacity: 1 !important; }
 
-/* Hero depth on scroll (driven by fx.js): content lifts away as the next section arrives */
-.hero__inner { will-change: translate, opacity; }
-
 /* =========================================================
    Hero motion, round 2
    ========================================================= */
@@ -314,9 +311,6 @@
    Hero motion, round 3
    ========================================================= */
 
-/* Depth: text and profile sheet drift against the pointer (values set by fx.js) */
-.hero__inner { perspective: 1200px; }
-.hero__text, .titleblock { transition: translate .9s cubic-bezier(.2, .8, .2, 1), rotate .9s cubic-bezier(.2, .8, .2, 1), box-shadow .6s var(--ease); }
 .titleblock.is-tilted { box-shadow: 0 30px 60px -36px rgba(15, 27, 45, .45); }
 
 /* Profile sheet header: blinking plotter caret */
